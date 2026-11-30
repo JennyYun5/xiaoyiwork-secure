@@ -26,7 +26,7 @@
 </main><div class="foot">Encrypted personal workspace</div>
 <script>
 const form=document.getElementById('form'),inputs=[...document.querySelectorAll('#pinRow input')],button=document.getElementById('unlock'),message=document.getElementById('message'),progress=document.getElementById('progress'),bar=document.getElementById('bar'),pinValue=()=>inputs.map(x=>x.value).join(''),sessionKey='xw-private-pin-v1';
-const decoder=new TextDecoder(),encoder=new TextEncoder(),build='d581b7168920d09d',withBuild=path=>path+(path.includes('?')?'&':'?')+'v='+encodeURIComponent(build);
+const decoder=new TextDecoder(),encoder=new TextEncoder(),build='20261201a',withBuild=path=>path+(path.includes('?')?'&':'?')+'v='+encodeURIComponent(build);
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function decrypt(envelope,key){const iv=b64(envelope.iv),data=b64(envelope.data);return crypto.subtle.decrypt({name:'AES-GCM',iv},key,data)}
 async function unlock(password){
@@ -35,7 +35,7 @@ async function unlock(password){
  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(config.salt),iterations:config.iterations,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['decrypt']);
  try{const verified=decoder.decode(await decrypt(config.verification,key));if(verified!=='xiaoyiwork-pin-v1')throw Error()}catch(e){throw Error('PIN码不正确，请重新输入6位数字')}
  message.textContent='PIN码正确，正在载入工作台…';
- const envelope=await fetch(withBuild('page.json'),{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('页面读取失败');return r.json()});
+ const envelope=await fetch(withBuild('page.json'),{cache:'reload'}).then(r=>{if(!r.ok)throw Error('页面读取失败');return r.json()});
  let payload;try{payload=JSON.parse(decoder.decode(await decrypt(envelope,key)))}catch(e){throw Error('加密内容已更新，请刷新页面后重试')}
  const deferred=Object.entries(payload.assets||{}).filter(([id,mime])=>mime.startsWith('video/')),assetUrls={},assetPromises={};
  const loadWorkbenchAsset=async id=>{
