@@ -1,5 +1,5 @@
 {
-  "updated": "12月2日 22:56",
+  "updated": "12月2日 22:58",
   "rachel": "Rachel · 待更新",
   "monica": "Monica · 每日一学",
   "chandler": "Chandler · 收盘简报",
@@ -7,10 +7,10 @@
   "phoebe": "Phoebe · 天气简报",
   "joey": "Joey · 科技前沿",
   "knowledge": "78 篇资料 · 25 篇编译",
-  "rachelDone": false,
-  "monicaDone": true,
-  "chandlerDone": true,
-  "rossDone": true,
-  "phoebeDone": true,
-  "joeyDone": true
+  "rachelDone": "0",
+  "monicaDone": "1",
+  "chandlerDone": "1",
+  "rossDone": "1",
+  "phoebeDone": "1",
+  "joeyDone": "1"
 }
