@@ -29,7 +29,7 @@ const form=document.getElementById('form'),inputs=[...document.querySelectorAll(
 const decoder=new TextDecoder(),encoder=new TextEncoder(),build='16e6d2486bf187cc',withBuild=path=>path+(path.includes('?')?'&':'?')+'v='+encodeURIComponent(build);
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const MIRROR_BASE='https://cdn.jsdelivr.net/gh/JennyYun5/xiaoyiwork-secure@main/';
-async function fetchAny(path,opts){const localP=fetch(withBuild(path),opts).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r});const to=new Promise((_,rej)=>setTimeout(()=>rej(Error('timeout')),5000));try{return await Promise.race([localP,to])}catch(e){}const r=await fetch(MIRROR_BASE+path+(path.includes('?')?'&':'?')+'v='+encodeURIComponent(build),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return r}
+async function fetchAny(path,opts){const _u=withBuild(path)+(path.includes('?')?'&':'?')+'_t='+Date.now();const localP=fetch(_u,Object.assign({},opts||{},{cache:'no-store'})).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r});const to=new Promise((_,rej)=>setTimeout(()=>rej(Error('timeout')),5000));try{return await Promise.race([localP,to])}catch(e){}const r=await fetch(MIRROR_BASE+path+(path.includes('?')?'&':'?')+'v='+encodeURIComponent(build)+'&_t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return r}
 async function decrypt(envelope,key){const iv=b64(envelope.iv),data=b64(envelope.data);return crypto.subtle.decrypt({name:'AES-GCM',iv},key,data)}
 async function unlock(password){
  const config=await fetchAny('config.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('配置读取失败');return r.json()});
