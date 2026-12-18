@@ -26,7 +26,7 @@
 </main><div class="foot">Encrypted personal workspace</div>
 <script>
 const form=document.getElementById('form'),inputs=[...document.querySelectorAll('#pinRow input')],button=document.getElementById('unlock'),message=document.getElementById('message'),progress=document.getElementById('progress'),bar=document.getElementById('bar'),pinValue=()=>inputs.map(x=>x.value).join(''),sessionKey='xw-private-pin-v1';
-const decoder=new TextDecoder(),encoder=new TextEncoder(),build='b5d9b93f2c6a6a91',withBuild=path=>path+(path.includes('?')?'&':'?')+'v='+encodeURIComponent(build);
+const decoder=new TextDecoder(),encoder=new TextEncoder(),build='a3b590505cd31387',withBuild=path=>path+(path.includes('?')?'&':'?')+'v='+encodeURIComponent(build);
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const MIRROR_BASE='https://cdn.jsdelivr.net/gh/JennyYun5/xiaoyiwork-secure@main/';
 async function fetchAny(path,opts){const _u=withBuild(path)+(path.includes('?')?'&':'?')+'_t='+Date.now();const localP=fetch(_u,Object.assign({},opts||{},{cache:'no-store'})).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r});const to=new Promise((_,rej)=>setTimeout(()=>rej(Error('timeout')),5000));try{return await Promise.race([localP,to])}catch(e){}const r=await fetch(MIRROR_BASE+path+(path.includes('?')?'&':'?')+'v='+encodeURIComponent(build)+'&_t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return r}
