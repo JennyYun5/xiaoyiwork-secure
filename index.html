@@ -27,7 +27,7 @@
 </main><div class="foot">Encrypted personal workspace</div>
 <script>
 const form=document.getElementById('form'),inputs=[...document.querySelectorAll('#pinRow input')],button=document.getElementById('unlock'),message=document.getElementById('message'),progress=document.getElementById('progress'),bar=document.getElementById('bar'),pinValue=()=>inputs.map(x=>x.value).join(''),sessionKey='xw-private-pin-v1';
-const decoder=new TextDecoder(),encoder=new TextEncoder(),build='60a8292525364b43',withBuild=path=>path+(path.includes('?')?'&':'?')+'v='+encodeURIComponent(build);
+const decoder=new TextDecoder(),encoder=new TextEncoder(),build='b10eec1363225779',withBuild=path=>path+(path.includes('?')?'&':'?')+'v='+encodeURIComponent(build);
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const CDN1='https://cdn.jsdelivr.net/gh/JennyYun5/xiaoyiwork-secure@main/',CDN2='https://fastly.jsdelivr.net/gh/JennyYun5/xiaoyiwork-secure@main/',MIRROR_BASE=CDN1;
 async function fetchAny(path,opts){const isAsset=path.startsWith('assets/'),q=(path.includes('?')?'&':'?')+'v='+encodeURIComponent(build)+(isAsset?'':'&_t='+Date.now());const o=Object.assign({},opts||{},{cache:isAsset?'force-cache':'no-store'});const get=u=>fetch(u+path+q,o).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r});const later=(ms,u)=>new Promise((res,rej)=>setTimeout(()=>get(u).then(res,rej),ms));return Promise.any([get(CDN1),later(1200,CDN2),later(3500,'')])}
