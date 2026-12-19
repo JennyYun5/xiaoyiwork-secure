@@ -29,13 +29,17 @@
 const form=document.getElementById('form'),inputs=[...document.querySelectorAll('#pinRow input')],button=document.getElementById('unlock'),message=document.getElementById('message'),progress=document.getElementById('progress'),bar=document.getElementById('bar'),pinValue=()=>inputs.map(x=>x.value).join(''),sessionKey='xw-private-pin-v1';
 const decoder=new TextDecoder(),encoder=new TextEncoder(),build='b10eec1363225779',withBuild=path=>path+(path.includes('?')?'&':'?')+'v='+encodeURIComponent(build);
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const CDN1='https://cdn.jsdelivr.net/gh/JennyYun5/xiaoyiwork-secure@main/',CDN2='https://fastly.jsdelivr.net/gh/JennyYun5/xiaoyiwork-secure@main/',MIRROR_BASE=CDN1;
-async function fetchAny(path,opts){const isAsset=path.startsWith('assets/'),q=(path.includes('?')?'&':'?')+'v='+encodeURIComponent(build)+(isAsset?'':'&_t='+Date.now());const o=Object.assign({},opts||{},{cache:isAsset?'force-cache':'no-store'});const get=u=>fetch(u+path+q,o).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r});const later=(ms,u)=>new Promise((res,rej)=>setTimeout(()=>get(u).then(res,rej),ms));return Promise.any([get(CDN1),later(1200,CDN2),later(3500,'')])}
+let REF='main';
+const cdnBase=h=>`https://${h}.jsdelivr.net/gh/JennyYun5/xiaoyiwork-secure@${REF}/`;
+async function resolveRef(){try{const c=sessionStorage.getItem('xw-ref')||'';const [sha,ts]=c.split('|');if(sha&&Date.now()-Number(ts)<60000){REF=sha;return}}catch(e){}
+ try{const r=await fetch('https://api.github.com/repos/jennyyun5/xiaoyiwork-secure/commits/main',{cache:'no-store',signal:AbortSignal.timeout(2500)});if(r.ok){const j=await r.json();if(j&&j.sha){REF=j.sha;try{sessionStorage.setItem('xw-ref',j.sha+'|'+Date.now())}catch(e){}}}}catch(e){}}
+async function fetchAny(path,opts){const isAsset=path.startsWith('assets/'),q=(path.includes('?')?'&':'?')+'v='+encodeURIComponent(build)+(isAsset?'':'&_t='+Date.now());const o=Object.assign({},opts||{},{cache:isAsset?'force-cache':'no-store'});const get=u=>fetch(u+path+q,o).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r});const later=(ms,u)=>new Promise((res,rej)=>setTimeout(()=>get(u).then(res,rej),ms));return Promise.any([get(cdnBase('cdn')),later(1200,cdnBase('fastly')),later(4000,'')])}
 async function decrypt(envelope,key){const iv=b64(envelope.iv),data=b64(envelope.data);return crypto.subtle.decrypt({name:'AES-GCM',iv},key,data)}
 function idbOpen(){return new Promise((res,rej)=>{try{const r=indexedDB.open('xw-assets',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('a'))r.result.createObjectStore('a')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
 async function idbGet(k){try{const db=await idbOpen();return await new Promise((res,rej)=>{const q=db.transaction('a').objectStore('a').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>rej(q.error)})}catch(e){return null}}
 async function idbPut(k,v){try{const db=await idbOpen();await new Promise((res,rej)=>{const t=db.transaction('a','readwrite').objectStore('a').put(v,k);t.onsuccess=()=>res();t.onerror=()=>rej(t.error)})}catch(e){}}
 async function unlock(password){
+ await resolveRef();
  const config=await fetchAny('config.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('配置读取失败');return r.json()});
  const material=await crypto.subtle.importKey('raw',encoder.encode(password),'PBKDF2',false,['deriveKey']);
  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(config.salt),iterations:config.iterations,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['decrypt']);
