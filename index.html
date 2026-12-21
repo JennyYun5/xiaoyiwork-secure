@@ -27,13 +27,13 @@
 </main><div class="foot">Encrypted personal workspace</div>
 <script>
 const form=document.getElementById('form'),inputs=[...document.querySelectorAll('#pinRow input')],button=document.getElementById('unlock'),message=document.getElementById('message'),progress=document.getElementById('progress'),bar=document.getElementById('bar'),pinValue=()=>inputs.map(x=>x.value).join(''),sessionKey='xw-private-pin-v1';
-const decoder=new TextDecoder(),encoder=new TextEncoder(),build='aedec50d0e52cec2',withBuild=path=>path+(path.includes('?')?'&':'?')+'v='+encodeURIComponent(build);
+const decoder=new TextDecoder(),encoder=new TextEncoder(),build='d6a738bf4f1d0f24',withBuild=path=>path+(path.includes('?')?'&':'?')+'v='+encodeURIComponent(build);
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let REF='main';
 const cdnBase=h=>`https://${h}.jsdelivr.net/gh/JennyYun5/xiaoyiwork-secure@${REF}/`;
 async function resolveRef(){try{const c=sessionStorage.getItem('xw-ref')||'';const [sha,ts]=c.split('|');if(sha&&Date.now()-Number(ts)<60000){REF=sha;return}}catch(e){}
  try{const r=await fetch('https://api.github.com/repos/jennyyun5/xiaoyiwork-secure/commits/main',{cache:'no-store',signal:AbortSignal.timeout(2500)});if(r.ok){const j=await r.json();if(j&&j.sha){REF=j.sha;try{sessionStorage.setItem('xw-ref',j.sha+'|'+Date.now())}catch(e){}}}}catch(e){}}
-async function fetchAny(path,opts){const isAsset=path.startsWith('assets/'),q=(path.includes('?')?'&':'?')+'v='+encodeURIComponent(build)+(isAsset?'':'&_t='+Date.now());const o=Object.assign({},opts||{},{cache:isAsset?'force-cache':'no-store'});const get=u=>fetch(u+path+q,o).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r});const later=(ms,u)=>new Promise((res,rej)=>setTimeout(()=>get(u).then(res,rej),ms));return Promise.any([get(cdnBase('cdn')),later(1200,cdnBase('fastly')),later(4000,'')])}
+async function fetchAny(path,opts){const isAsset=path.startsWith('assets/'),q=(path.includes('?')?'&':'?')+'v='+encodeURIComponent(build)+(isAsset?'':'&_t='+Date.now());const o=Object.assign({},opts||{},{cache:isAsset?'force-cache':'no-store'});const get=u=>fetch(u+path+q,Object.assign({},o,{signal:(typeof AbortSignal!=='undefined'&&AbortSignal.timeout)?AbortSignal.timeout(8000):undefined})).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r});const later=(ms,u)=>new Promise((res,rej)=>setTimeout(()=>get(u).then(res,rej),ms));return Promise.any([get(cdnBase('cdn')),later(1200,cdnBase('fastly')),later(4000,'')])}
 async function decrypt(envelope,key){const iv=b64(envelope.iv),data=b64(envelope.data);return crypto.subtle.decrypt({name:'AES-GCM',iv},key,data)}
 function idbOpen(){return new Promise((res,rej)=>{try{const r=indexedDB.open('xw-assets',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('a'))r.result.createObjectStore('a')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
 async function idbGet(k){try{const db=await idbOpen();return await new Promise((res,rej)=>{const q=db.transaction('a').objectStore('a').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>rej(q.error)})}catch(e){return null}}
@@ -50,7 +50,7 @@ async function unlock(password){
  const deferred=Object.entries(payload.assets||{}).filter(([id,mime])=>mime.startsWith('video/')),assetUrls={},assetPromises={};
  const loadWorkbenchAsset=async id=>{
   if(assetUrls[id])return assetUrls[id];
-  if(!assetPromises[id])assetPromises[id]=(async()=>{const mime=payload.assets[id];if(!mime)throw Error('成果不存在');const ck=build+'|'+id;let bytes=await idbGet(ck);if(!bytes){const asset=await fetchAny('assets/'+id+'.json').then(r=>{if(!r.ok)throw Error('成果读取失败');return r.json()});bytes=await decrypt(asset,key);idbPut(ck,bytes)}const url=URL.createObjectURL(new Blob([bytes],{type:mime}));assetUrls[id]=url;return url})().catch(e=>{delete assetPromises[id];throw e});
+  if(!assetPromises[id])assetPromises[id]=(async()=>{const mime=payload.assets[id]||'text/html; charset=utf-8';const ck=build+'|'+id;let bytes=await idbGet(ck);if(!bytes){const asset=await fetchAny('assets/'+id+'.json').then(r=>{if(!r.ok)throw Error('成果读取失败');return r.json()});bytes=await decrypt(asset,key);idbPut(ck,bytes)}const url=URL.createObjectURL(new Blob([bytes],{type:mime}));assetUrls[id]=url;return url})().catch(e=>{delete assetPromises[id];throw e});
   return assetPromises[id]
  };
  window.workbenchAssetUrl=loadWorkbenchAsset;
