@@ -27,7 +27,7 @@
 </main><div class="foot">Encrypted personal workspace</div>
 <script>
 const form=document.getElementById('form'),inputs=[...document.querySelectorAll('#pinRow input')],button=document.getElementById('unlock'),message=document.getElementById('message'),progress=document.getElementById('progress'),bar=document.getElementById('bar'),pinValue=()=>inputs.map(x=>x.value).join(''),sessionKey='xw-private-pin-v1';
-const decoder=new TextDecoder(),encoder=new TextEncoder(),build='d6a738bf4f1d0f24',withBuild=path=>path+(path.includes('?')?'&':'?')+'v='+encodeURIComponent(build);
+const decoder=new TextDecoder(),encoder=new TextEncoder(),build='bf0f6de002f8885c',withBuild=path=>path+(path.includes('?')?'&':'?')+'v='+encodeURIComponent(build);
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let REF='main';
 const cdnBase=h=>`https://${h}.jsdelivr.net/gh/JennyYun5/xiaoyiwork-secure@${REF}/`;
@@ -54,6 +54,8 @@ async function unlock(password){
   return assetPromises[id]
  };
  window.workbenchAssetUrl=loadWorkbenchAsset;
+ window.addEventListener('message',e=>{const d=e.data;if(!d||d.type!=='xw-open-asset')return;const id=String(d.id||'');if(!/^[A-Za-z0-9_-]+$/.test(id))return;openShellAsset(id)});
+ function openShellAsset(id){const old=document.getElementById('xwShellOverlay');if(old)old.remove();const ov=document.createElement('div');ov.id='xwShellOverlay';ov.style.cssText='position:fixed;inset:0;background:#fff;z-index:2147483000;display:flex;flex-direction:column';const bar=document.createElement('div');bar.style.cssText='flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:12px 14px;background:#fff;border-bottom:1px solid #eee;font-size:15px;font-weight:700;color:#7b5ea7';const back=document.createElement('span');back.textContent='‹ 返回';back.style.cssText='cursor:pointer';back.onclick=()=>ov.remove();bar.appendChild(back);const body=document.createElement('div');body.style.cssText='flex:1 1 auto;display:flex;align-items:center;justify-content:center;color:#8a7a5f;font-size:14px';body.textContent='正在打开…';ov.appendChild(bar);ov.appendChild(body);document.body.appendChild(ov);loadWorkbenchAsset(id).then(u=>{const mime=(payload.assets||{})[id]||'';if(mime.indexOf('pdf')>=0){ov.remove();window.open(u,'_blank');return}const fr=document.createElement('iframe');fr.style.cssText='flex:1 1 auto;width:100%;border:0;background:#fff';fr.src=u;body.replaceWith(fr)}).catch(()=>{body.textContent='内容加载失败，请刷新后重试'})}
  setTimeout(()=>{loadWorkbenchAsset('knowledge').catch(()=>{});loadWorkbenchAsset('knowledge-daily').catch(()=>{})},2500);
  sessionStorage.setItem(sessionKey,password);
  const parsed=new DOMParser().parseFromString(payload.html,'text/html');document.title=parsed.title||'私人工作台';
