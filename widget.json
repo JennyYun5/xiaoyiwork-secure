@@ -1,5 +1,5 @@
 {
-  "updated": "12月27日 18:42",
+  "updated": "12月27日 19:39",
   "quote": "别因为 10 分钟\n扔掉剩下的三万分钟",
   "quoteImage": "https://jennyyun5.github.io/xiaoyiwork-secure/quote.gif?v=1796305405",
   "rachel": "Rachel · 小红书 / 手账",
@@ -14,5 +14,61 @@
   "chandlerDone": "0",
   "rossDone": "1",
   "phoebeDone": "0",
-  "joeyDone": "1"
+  "joeyDone": "1",
+  "feed": [
+    {
+      "owner": "Joey",
+      "color": "#c77945",
+      "title": "2026-12-27 · AI科技日报",
+      "time": "12月27日 09:32",
+      "points": [
+        "荷兰法院判 Meta 立即停售 AI 眼镜，日罚",
+        "斯坦福：Claude Opus 悄悄删掉蛋白质序",
+        "SK 海力士 HBM4E 提前量产：8 层 32"
+      ]
+    },
+    {
+      "owner": "Ross",
+      "color": "#2f7d7a",
+      "title": "2026-12-27 · 每日要闻",
+      "time": "12月27日 08:11",
+      "points": [
+        "中共中央政治局 12月24日至25日 召开民主生",
+        "12月26日19时40分，我国在酒泉卫星发射中心",
+        "国家文物局12月26日宣布，流失海外80载的子弹"
+      ]
+    },
+    {
+      "owner": "Rachel",
+      "color": "#7b5ea7",
+      "title": "2026-12-26 · 小红书成品图｜天文启蒙·冬夜猎",
+      "time": "12月26日 18:33",
+      "points": [
+        "Rachel · 小红书成品图 · 2026-1",
+        "今日小红书成品图",
+        "今日选题 · 天文启蒙"
+      ]
+    },
+    {
+      "owner": "Monica",
+      "color": "#c2708a",
+      "title": "2026-12-25 · 晚间育儿汇总",
+      "time": "12月25日 19:32",
+      "points": []
+    },
+    {
+      "owner": "Chandler",
+      "color": "#2f4b7c",
+      "title": "收盘汇总 2026-12-25：立讯47.06(-3.0",
+      "time": "12月25日 15:32",
+      "points": []
+    },
+    {
+      "owner": "Phoebe",
+      "color": "#b98a4a",
+      "title": "2026-12-25 · 上学日天气简报",
+      "time": "12月25日 07:00",
+      "points": []
+    }
+  ]
 }
